@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import math
+from urllib.parse import urlsplit
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -23,6 +25,8 @@ def _number(data: dict[str, Any], key: str, default: float) -> float:
     value = data.get(key, default)
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{key} must be a number")
+    if not math.isfinite(value):
+        raise ValueError(f"{key} must be finite")
     return float(value)
 
 
@@ -49,7 +53,13 @@ def load_config(path: str | Path = "config.json") -> AppConfig:
         url = url.strip()
         if not url.startswith(("http://", "https://")):
             raise ValueError(f"Website URL must start with http:// or https://: {url!r}")
-        clean_websites.append(url)
+        parsed = urlsplit(url)
+        if not parsed.hostname or parsed.username is not None or any(c.isspace() for c in url):
+            raise ValueError("Use a valid website URL without embedded credentials")
+        if parsed.port == 0:
+            raise ValueError("Port must be positive")
+        if url not in clean_websites:
+            clean_websites.append(url)
 
     cpu = _number(data, "cpu_alert_threshold", 80.0)
     ram = _number(data, "ram_alert_threshold", 85.0)
