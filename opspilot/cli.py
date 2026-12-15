@@ -71,6 +71,7 @@ def run_cycle(config, logger) -> Path:
     print(f"  Websites/endpoints online: {counts.get('online', 0)}/{len(website_results)}")
     print(f"  Alerts: {len(alerts)}")
     print(f"  JSON report: {report_path}")
+    print(f"  Text report: {report_path.with_suffix('.txt')}")
     print(f"  CSV history: {Path(config.report_directory) / 'history.csv'}")
     logger.info("Cycle completed: websites=%d online=%d issues=%d alerts=%d report=%s",
                 len(website_results), counts.get("online", 0),

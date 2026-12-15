@@ -10,7 +10,7 @@ OpsPilot is a configurable Python command-line toolkit for monitoring local syst
 - **Repeated execution:** one-shot mode or a configurable polling interval while the process remains running; Ctrl+C shuts it down cleanly.
 - **Structured logging:** timestamps, severity, endpoint outcomes, alerts, cycle summaries, and unexpected errors. Logs rotate at 1 MB and retain up to three backups.
 - **Log analysis:** summarize log levels, successful checks, HTTP errors, connection/timeout failures, alerts, unexpected cycle failures, and malformed lines.
-- **Reporting:** timestamped JSON report per cycle plus append-only CSV history.
+- **Reporting:** timestamped plain-text and JSON reports per cycle plus append-only CSV history.
 - **Configuration validation and automated tests:** invalid URLs, thresholds, intervals, and configuration files are rejected early; unit tests cover core behavior.
 
 ## Requirements
@@ -77,6 +77,7 @@ For an API endpoint, add its full URL to the websites list, for example https://
 
 ## Output
 
+- reports/report_<timestamp>.txt — human-readable CPU and RAM usage, endpoint status and response times, and alerts for each cycle.
 - reports/report_<timestamp>.json — system snapshot, endpoint results, alerts, and summary for each cycle.
 - reports/history.csv — one compact summary row per cycle.
 - logs/opspilot.log — rotating operational log used by the log-analysis command.

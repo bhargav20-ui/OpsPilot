@@ -1,4 +1,4 @@
-"""Write durable JSON reports and an append-only CSV history."""
+"""Write per-cycle text and JSON reports and an append-only CSV history."""
 from __future__ import annotations
 
 import csv
@@ -7,12 +7,40 @@ from pathlib import Path
 from datetime import datetime
 
 
+def render_text_report(report: dict) -> str:
+    system = report["system"]
+    summary = report["summary"]
+    lines = [
+        "OpsPilot Health Report",
+        f"Checked at: {system['timestamp']}",
+        f"Host: {system['hostname']}",
+        f"CPU usage: {system['cpu_percent']:.1f}%",
+        f"RAM usage: {system['ram_percent']:.1f}%",
+        "",
+        f"Websites online: {summary['websites_online']}/{summary['websites_checked']}",
+    ]
+    for result in report.get("websites", []):
+        details = [result["status"].replace("_", " ").upper()]
+        if result["http_status"] is not None:
+            details.append(f"HTTP {result['http_status']}")
+        details.append(f"{result['response_time_ms']:.2f} ms")
+        if result["error"]:
+            details.append(result["error"])
+        lines.append(f"- {result['url']} | " + " | ".join(details))
+
+    lines.extend(("", f"Alerts: {summary['alert_count']}"))
+    for alert in report.get("alerts", []):
+        lines.append(f"- [{alert['severity'].upper()}] {alert['message']}")
+    return "\n".join(lines) + "\n"
+
+
 def save_report(report: dict, report_directory: str | Path) -> Path:
     directory = Path(report_directory)
     directory.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     report_path = directory / f"report_{timestamp}.json"
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    report_path.with_suffix(".txt").write_text(render_text_report(report), encoding="utf-8")
 
     history_path = directory / "history.csv"
     fields = [
